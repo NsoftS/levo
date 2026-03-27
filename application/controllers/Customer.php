@@ -18,6 +18,8 @@ class Customer extends Admin_Controller {
         
     }
 
+
+    
     public function addcustomer() {
         $this->breadcrumbs->unshift(1, lang('menu_addcustomer'), 'admin/customer');
         $this->page_title->push(lang('menu_addcustomer'));

@@ -4,360 +4,290 @@
     </div>
     
     <div class="modal-body">
-    <form id="editcustomerform">
+  <form id="editcustomerform">
     <input type="hidden" name="userid" value="<?php echo $cusdata->CusCode; ?>" />
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true"><i
+                class="fa fa-power-off myclose"></i></button>
+        <h4>Edit Customer</h4>
+    </div>
+
+    <div class="modal-body">
         <div class="row" style="background: rgba(148, 167, 187, 0.45);">
+            <!-- Left Column -->
             <div class="col-md-4">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="form-group" style="display: none;">
-                            <label for="respectSign" >Customer Type</label>
-                            <select class="form-control" name="cusType" id="cusType">
-                                <option value="0">-Select-</option>
-                                <?php foreach ($custype AS $t) { ?>
-                                    <option <?php if($t->CusTypeId==$cusdata->CusType){echo 'selected';} ?> value="<?php echo $t->CusTypeId ?>"><?php echo $t->CusType ?></option>
-                                <?php } ?>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <select name="vehicleCompany" id="vehicleCompany" class="form-control">
-                                <option value="">Select a company</option>
-                                <?php foreach ($vehicle_company as $trns) { ?>
-                                <option value="<?php echo $trns->VComId; ?>"  <?php if($trns->VComId==$cusdata->CusCompany){echo 'selected';} ?> ><?php echo $trns->VComName; ?></option>
-                                <?php } ?>
-                            </select>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label for="respectSign" >Title</label>
-                                    <select class="form-control" name="respectSign" id="respectSign">
-                                        <option value="0">-Select-</option>
-                                        <?php foreach ($title AS $t) { ?>
-                                            <option <?php echo ($t->TitleName == $cusdata->RespectSign) ? 'SELECTED' : '' ?> value="<?php echo $t->TitleName ?>"><?php echo $t->TitleName ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-9">
-                                <div class="form-group">
-                                <label for="cusName">Customer Name </label>
-                                <input type="text" required="required" value="<?php echo $cusdata->CusName; ?>" class="form-control" name="cusName" id="cusName" placeholder="First name">
-                                </div>
-                            </div>
-                            
-                        </div>
-                        <div class="row" style="display: none;">
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                <label for="LastName">Last Name </label>
-                                <input type="text" value="<?php echo $cusdata->LastName; ?>" class="form-control" name="LastName" id="LastName" placeholder="Last name">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="companyName">Company Name </label>
-                                    <input type="text" class="form-control" value="<?php echo $cusdata->CusCompany; ?>" name="companyName" id="companyName" placeholder="Enter Company Name">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="displayName" >Display Type</label>
-                                <select class="form-control" name="displayType" id="displayType">
-                                    <option value="">-Select-</option>
-                                    <option value='1' <?php echo ($cusdata->DisType==1) ? 'SELECTED' : '' ?> ><?php echo $cusdata->RespectSign.". ".$cusdata->CusName ?></option>
-                                    
-                                    <option value='4' <?php echo ($cusdata->DisType==4) ? 'SELECTED' : '' ?>><?php echo "Ms. ".$cusdata->CusCompany ?></option>")                   
-                                </select>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label for="displayName" >Display Name</label>
-                            <input type="text" required="required" class="form-control" value="<?php echo $cusdata->DisplayName; ?>" name="displayName" id="displayName" placeholder="Display Name">
-                        </div>
-                        <div class="form-group">
-                            <label for="nic" >NIC / Passport</label>
-                            <input type="text" required="required" class="form-control" value="<?php echo $cusdata->Nic; ?>" name="nic" id="nic" placeholder="NIC No Or Passport No">
-                        </div>
-                        <div class="form-group">
-                            <label for="respectSign" >Handle By</label>
-                            <select class="form-control" name="salesperson" id="salesperson">
-                                <option value="0">-Select-</option>
-                                <?php foreach ($emp AS $t) { ?>
-                                    <option <?php echo ($t->RepID == $cusdata->HandelBy) ? 'SELECTED' : '' ?> value="<?php echo $t->RepID ?>"><?php echo $t->RepName ?></option>
-                                <?php } ?>
-                            </select>
-                        </div>
-                    </div>
-                    </div>
-                    <div class="row">
-                    <div class="col-md-6"><div class="form-group">
-                        <label for="cusName">Customer No </label>
-                        <input type="text"  class="form-control" name="cusNo" id="cusNo" placeholder="Enter customer number"  value="<?php echo $cusdata->CusBookNo; ?>">
-                    </div></div>
-                    <div class="col-md-6"><div class="form-group">
-                        <label for="cusName">Category </label>
-                        <select class="form-control" name="category" id="category">
-                            <option value="0">-Select-</option>
-                            <?php foreach ($cat AS $t) { ?>
-                                <option <?php echo ($t->CusCategory == $cusdata->CusCategory) ? 'SELECTED' : '' ?> value="<?php echo $t->CusCategory ?>"><?php echo $t->CusCategory ?></option>
-                            <?php } ?>
-                        </select>
-                    </div></div>
-                </div> 
-                
-            </div>
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label for="address"> Address </label>
-                    <textarea  class="form-control" name="address" id="address" placeholder="Enter customer address"><?php echo $cusdata->Address01 ?></textarea>
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="mobileNo">Customer Mobile </label>
-                            <div class="input-group">
-                                <input type="text"  class="form-control" value="<?php echo $cusdata->MobileNo; ?>"  name="mobileNo" id="mobileNo" placeholder="Enter customer mobile " maxlength="12" value="+94">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="phoneNo">Customer Phone </label>
-                            <input type="text"  class="form-control" value="<?php echo $cusdata->LanLineNo; ?>" name="phoneNo" id="phoneNo" placeholder="Enter customer phone" maxlength="12" value="+94">
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="mobileNo">Work Phone</label>
-                            <div class="input-group">
-                                <input type="text"  class="form-control" value="<?php echo $cusdata->WorkNo; ?>" name="workPhone" id="workPhone" placeholder="Enter Work Phone " maxlength="12" value="+94">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="email">Customer Email </label>
-                            <input type="text"  class="form-control" value="<?php echo $cusdata->Email; ?>"  name="email" id="email" placeholder="Enter customer email">
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="address">Company Address </label>
-                    <textarea  class="form-control" name="companyaddress" id="companyaddress" placeholder="Enter company address"><?php echo $cusdata->ComAddress; ?></textarea>
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="mobileNo">Contact Person</label>
-                            <div class="input-group">
-                                <input type="text"  class="form-control" name="contactName" value="<?php echo $cusdata->ContactPerson; ?>" id="contactName" placeholder="Enter Contact Person ">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="mobileNo">Contact Phone</label>
-                            <div class="input-group">
-                                <input type="text"  class="form-control" name="contactPhone"  value="<?php echo $cusdata->ContactNo; ?>" id="contactPhone" placeholder="Enter Work Phone " maxlength="12" value="+94">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-     <!--            <div class="form-group">
-                    <label for="isCredit">Is Credit Customer</label>
-                    <input type="checkbox" <?php echo ($cusdata->IsAllowCredit==1)?'checked':'' ?>  name="isCredit" id="isCredit" value="1">
-                </div> -->
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="payMethod">Payment</label>
-                            <select  class="form-control" name="payMethod" id="payMethod">
-                                <option value="">--select--</option>
-                                <option <?php if($cusdata->payMethod==1){?> SELECTED <?php } ?> value="1">Cash</option>
-                                <option <?php if($cusdata->payMethod==2){?> SELECTED <?php } ?> value="2" >Credit</option>
-                            </select>
-                        </div>
-                    </div>  
-                </div>
-                <div class="row" id="creditDiv">
-                <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="creditLimit">Balance Date</label>
-                            <input type="text"  class="form-control" name="balanceDate" value="<?php echo $cusdata->BalanceDate; ?>" id="balanceDate" placeholder="Enter Balance Date" />
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="balanaceAmount">Balance Amount</label>
-                            <input type="text"  class="form-control" value="<?php echo $cusdata->BalanaceAmount; ?>" name="balanaceAmount" id="balanaceAmount" placeholder="Enter Balanace Amount" />
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="creditLimit">Credit Limit</label>
-                            <input type="text"  class="form-control" value="<?php echo $cusdata->CreditLimit; ?>" name="creditLimit" id="creditLimit" placeholder="Enter Credit Limit" />
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="balanaceAmount">VAT Number</label>
-                            <input class="form-control" type="text" value="<?php echo $cusdata->DocNo; ?>" name="docNo" id="docNo"  placeholder="VAT Number">
-                        </div>
-                    </div> 
-                </div>
-                <div class="form-group">
-                    <label for="remark">Remark</label>
-                    <textarea class="form-control" name="remark" id="remark"><?php echo $cusdata->remark; ?></textarea>
+                <div class="form-group" style="display:none;">
+                    <label>Customer Type</label>
+                    <select class="form-control" name="cusType" id="cusType">
+                        <option value="0">-Select-</option>
+                        <?php foreach ($custype AS $t) { ?>
+                            <option value="<?php echo $t->CusTypeId ?>" <?php if($t->CusTypeId==$cusdata->CusType){echo 'selected';} ?>><?php echo $t->CusType ?></option>
+                        <?php } ?>
+                    </select>
                 </div>
 
                 <div class="form-group">
-                    <?php foreach ($getCusTypes as $getCusType) { ?>
-                        <label for="cusType<?php echo $getCusType->CusTypeId; ?>"><?php echo $getCusType->CusType; ?> </label>&nbsp;
-                        <input type="radio" <?php if ($cusdata->CusType_easy == $getCusType->CusTypeId) {echo 'checked';} ?> required="required"name="cusType" id="cusType<?php echo $getCusType->CusTypeId; ?>" value="<?php echo $getCusType->CusTypeId; ?>">&nbsp;
+                    <label>Vehicle Company</label>
+                    <select class="form-control" name="vehicleCompany" id="vehicleCompany">
+                        <option value="">Select a company</option>
+                        <?php foreach ($vehicle_company as $trns) { ?>
+                            <option value="<?php echo $trns->VComId ?>" <?php if($trns->VComId==$cusdata->CusCompany){echo 'selected';} ?>><?php echo $trns->VComName ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
 
-                    <?php } ?>
-                </div>
-                <div class="form-group">
-                    <label for="isCredit">Is Easy Customer &nbsp;&nbsp;&nbsp;</label>
-                    <input type="checkbox" <?php echo ($cusdata->IsEasy==1)?'checked':'' ?>    name="IsEasy" id="IsEasy" value="1" >
-                </div>
-                <div class="form-group">
-                    <?php  if  (in_array("SM25", $blockView) || $blockView == null) { ?>
-                        <label for="isCredit">Is Active &nbsp;&nbsp;&nbsp;</label>
-                        <input type="checkbox" <?php echo ($cusdata->IsActive==1)?'checked':'' ?>  name="IsActive" id="IsActive" value="1">
-                    <?php } ?>
-                </div>
-            </div>
-        </div>
-            <button class="btn btn-success btn-flat pull-right" type="submit">Update Customer</button>
-        </form>
-        <div class="row-container" style="padding-top: 10px;">
-        <?php if(count($vdata) > 0): ?>
-            <div class="col-md-3">
-                <select  class="form-control" name="vehicleno" id="vehicleno">
-                    <option value="">--select a vehicle no--</option>
-                    <?php foreach ($vdata as $key => $value) { ?>
-                        <option value="<?php echo $value->VehicleId ?>"><?php echo $value->RegNo ?></option>
-                    <?php } ?>
-                </select>
-            </div>
-            <!-- dynemic part======================================= -->
-            <form id="editvehicleform">
-            <div class="col-md-9" id="vdatapart" style="display: none;">
-                <div class="row" style="background: rgba(121, 191, 130, 0.37);">
+                <div class="row">
                     <div class="col-md-3">
                         <div class="form-group">
-                            <label for="contactName">Contact Name </label>
-                            <input type="text" class="form-control" name="contactName" id="contactName" placeholder="Enter Contact name">
-                        </div>
-                        <div class="form-group">
-                            <label for="regNo">Reg No </label>
-                            <input type="text" required class="form-control" name="regNo" id="regNo" placeholder="Enter Registration No">
-                        </div>
-                       <!--  <div class="form-group">
-                            <label for="chassisNo">Chassis No </label>
-                            <input type="text" required class="form-control" name="chassisNo" id="chassisNo" placeholder="Enter Chassis No">
-                        </div> -->
-                        <div class="form-group" >
-                            <label for="engineNo">Service Interval(Km)</label>
-                            <input type="number"  class="form-control" name="engineNo" id="engineNo" placeholder="km">
+                            <label>Title</label>
+                            <select class="form-control" name="respectSign" id="respectSign">
+                                <option value="0">-Select-</option>
+                                <?php foreach ($title AS $t) { ?>
+                                    <option value="<?php echo $t->TitleName ?>" <?php echo ($t->TitleName == $cusdata->RespectSign) ? 'selected' : '' ?>><?php echo $t->TitleName ?></option>
+                                <?php } ?>
+                            </select>
                         </div>
                     </div>
-                    <div class="col-md-4">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <label for="chassisNo">Chassis No </label>
-                                    <input type="text" required class="form-control" maxlength="17" name="chassisNo" id="chassisNo" placeholder="Enter Chassis No">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="make">Make</label>
-                                    <select class="form-control" required name="make" id="make">
-                                        <option value="">-select-</option>
-                                        <?php foreach ($make as $mkval) { ?>
-                                            <option value="<?php echo $mkval->make_id ?>"><?php echo $mkval->make ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="model">Model</label>
-                                    <select class="form-control" required name="model" id="model"></select>
-                                </div>
-                            </div>
-                            <div class="col-md-6" style="display:none;">
-                                <div class="form-group">
-                                    <label for="fuel">Fuel</label>
-                                    <select class="form-control" name="fuel" id="fuel">
-                                        <option value="">-select-</option>
-                                        <?php foreach ($fuel as $fval) { ?>
-                                            <option value="<?php echo $fval->fuel_typeid ?>"><?php echo $fval->fuel_type ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6" style="display:none;">
-                                <div class="form-group">
-                                    <label for="codeColor">Code Color</label>
-                                    <input type="text" class="form-control" name="codeColor" id="codeColor" placeholder="Enter Code color">
-                                    <!-- <select class="form-control" name="codeColor" id="codeColor">
-                                        <option value="">-select-</option>
-                                        <?php foreach ($color as $cval) { ?>
-                                            <option value="<?php echo $cval->bodycolor_id ?>"><?php echo $cval->body_color ?></option>
-                                        <?php } ?>
-                                    </select> -->
-                                </div>
-                            </div>
-                            <div class="col-md-6" style="display:none;">
-                                <div class="form-group">
-                                    <label for="manufactureYear">Manufacture Year</label>
-                                    <input type="text" class="form-control" name="manufactureYear" id="manufactureYear" />
-                                </div>
-                            </div>
+                    <div class="col-md-9">
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <input type="text" class="form-control" name="cusName" id="cusName" value="<?php echo $cusdata->CusName ?>" placeholder="Ex: Kamal Jayasinghe" onkeydown="return /[a-zA-Z0\s]/i.test(event.key)" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea class="form-control" name="address" id="address" placeholder="Enter customer address"><?php echo $cusdata->Address01 ?></textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Mobile</label>
+                            <input type="text" class="form-control" name="mobileNo" id="mobileNo" value="<?php echo $cusdata->MobileNo ?>" maxlength="12" placeholder="Enter mobile">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" class="form-control" name="phoneNo" id="phoneNo" value="<?php echo $cusdata->LanLineNo ?>" maxlength="12" placeholder="Enter phone">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Person -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Contact Person</label>
+                            <input type="text" class="form-control" name="contactName" id="contactName" value="<?php echo $cusdata->ContactPerson ?>" placeholder="Enter Contact Person">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Contact Phone</label>
+                            <input type="text" class="form-control" name="contactPhone" id="contactPhone" value="<?php echo $cusdata->ContactNo ?>" placeholder="Enter Contact Phone" maxlength="12">
                         </div>
                     </div>
                 </div>
             </div>
-            <input type="hidden" name="vehicleId" id="vehicleId" />
-            <button class="btn btn-success btn-flat pull-right" type="submit">Update Vehicle Data</button>
-            </form>
-            <!-- ===end dynamic part ============================== -->
-        <?php endif; ?>
+
+            <!-- Middle Column -->
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Company Address</label>
+                    <textarea class="form-control" name="companyaddress" id="companyaddress" placeholder="Enter company address"><?php echo $cusdata->ComAddress ?></textarea>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <select class="form-control" name="payMethod" id="payMethod">
+                                <option value="1" <?php if($cusdata->payMethod==1) echo 'selected'; ?>>Cash</option>
+                                <option value="2" <?php if($cusdata->payMethod==2) echo 'selected'; ?>>Credit</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Credit Limit</label>
+                            <input type="text" class="form-control" name="creditLimit" id="creditLimit" value="<?php echo $cusdata->CreditLimit ?>" placeholder="Enter Credit Limit">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Balance Date</label>
+                            <input type="text" class="form-control" name="balanceDate" id="balanceDate" value="<?php echo $cusdata->BalanceDate ?>">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Balance Amount</label>
+                            <input type="text" class="form-control" name="balanaceAmount" id="balanaceAmount" value="<?php echo $cusdata->BalanaceAmount ?>">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>VAT Number</label>
+                    <input type="text" class="form-control" name="docNo" id="docNo" value="<?php echo $cusdata->DocNo ?>" placeholder="VAT Number">
+                </div>
+
+                <div class="form-group">
+                    <label>Remark</label>
+                    <textarea class="form-control" name="remark" id="remark"><?php echo $cusdata->remark ?></textarea>
+                </div>
+
+                <!-- Customer Type Radio -->
+                <div class="form-group" style="display:flex; gap:15px;">
+                    <?php foreach ($getCusTypes as $getCusType) { ?>
+                        <label><?php echo $getCusType->CusType ?></label>
+                        <input type="radio" name="cusType" value="<?php echo $getCusType->CusTypeId ?>" <?php if ($cusdata->CusType_easy==$getCusType->CusTypeId) echo 'checked'; ?>>
+                    <?php } ?>
+                </div>
+
+                <div class="form-group">
+                    <label>Is Project</label>
+                    <input type="checkbox" id="IsEasy" name="IsEasy" value="1" <?php if($cusdata->IsEasy==1) echo 'checked'; ?>>
+                </div>
+
+                <div class="form-group">
+                    <label>Is Active</label>
+                    <input type="checkbox" name="IsActive" value="1" <?php if($cusdata->IsActive==1) echo 'checked'; ?>>
+                </div>
+            </div>
+
+          
+
+        <div class="col-md-4">
+    <!-- Project Section -->
+    <div class="form-group prn" style="display:flex; gap:15px;">
+        <div style="flex:1;">
+            <label>Project Name</label>
+            <input type="text" id="projectName" name="projectName" class="form-control">
+        </div>
+        <div style="flex:1;">
+            <label>Project Number</label>
+            <input type="text" id="projectNumber" name="projectNumber" class="form-control">
+        </div>
+        <div style="display:flex; align-items:end;">
+            <button type="button" id="addProject" class="btn btn-primary">Add</button>
         </div>
     </div>
+
+    <table class="table table-bordered" id="projectTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Project Name</th>
+                <th>Project Number</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if(!empty($cusprojects)): ?>
+                <?php foreach($cusprojects as $index => $project): ?>
+                    <tr>
+    <td><?= $index + 1 ?></td>
+
+    <td>
+        <?= htmlspecialchars($project->ProjectName) ?>
+        <input type="hidden" name="projectName[]" value="<?= htmlspecialchars($project->ProjectName) ?>">
+    </td>
+
+    <td>
+        <?= htmlspecialchars($project->ProjectCode) ?>
+        <input type="hidden" name="projectNumber[]" value="<?= htmlspecialchars($project->ProjectCode) ?>">
+    </td>
+
+    <td>
+        <button type="button" class="btn btn-danger btn-sm removeProject">Delete</button>
+    </td>
+</tr>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <tr>
+                    <td colspan="4" class="text-center">No projects found</td>
+                </tr>
+            <?php endif; ?>
+        </tbody>
+    </table>
+
+    <!-- Vehicle Section -->
+    <div class="row-container" id="vehicle_div" style="background: rgba(121, 191, 130, 0.37); padding:10px;">
+        <h5>Vehicle Details</h5>
+        <div class="form-group">
+            <label>Vehicle Number</label>
+            <input type="text" class="form-control" name="regNo" id="regNo" placeholder="Enter Vehicle Number">
+        </div>
+        <div class="form-group">
+            <label>Service Interval (Km)</label>
+            <input type="number" class="form-control" name="engineNo" id="engineNo" placeholder="km">
+        </div>
+    </div>
+</div>
+        </div>
+    </div>
+
     <div class="modal-footer">
-        
+        <button class="btn btn-success btn-flat" type="submit">Update Customer</button>
     </div>
 </form>
 <script> 
-/*shalika*/
-/*var userid =$("input[name=userid]").val();
-check_is_invoice(userid);
+$(document).ready(function() {
 
-function check_is_invoice(userid){
-    $.ajax({
-        url: "<?php echo base_url('admin/customer/check_isinvoice/') ?>",
-        type: 'POST',
-        data: {userid: userid},
-        success: function(resp) {
-            resp = JSON.parse(resp);
-            if(resp==1){
-                
-                $("#balanaceAmount").prop('disabled', true);
-            }
+  $("#IsEasy").on("change", function() {
+        if ($(this).is(":checked")) {
+            $("#projectTable").show();
+            $("#projectTable tbody").empty();
+            $(".prn").show();
+            $(".prn").find("input").val("");
+        } else {
+            $("#projectTable").hide();
+            $(".prn").hide();
+            $(".prn").find("input").val("");
         }
     });
-}*/
-/*shalika*/
+    $("#addProject").click(function () {
+    var name = $("#projectName").val();
+    var number = $("#projectNumber").val();
+
+    var row = `
+        <tr>
+            <td>#</td>
+            <td>
+                ${name}
+                <input type="hidden" name="projectName[]" value="${name}">
+            </td>
+            <td>
+                ${number}
+                <input type="hidden" name="projectNumber[]" value="${number}">
+            </td>
+            <td>
+                <button type="button" class="btn btn-danger btn-sm removeProject">Delete</button>
+            </td>
+        </tr>
+    `;
+
+    $("#projectTable tbody").append(row);
+});
+
+ $("#projectTable").on("click", ".removeProject", function(){
+      
+        if(confirm("Are you sure you want to remove this project?")){
+            $(this).closest("tr").remove();
+
+            $("#projectTable tbody tr").each(function(index){
+                $(this).find("td:first").text(index + 1);
+            });
+        }
+    });
 $('#balanceDate').datepicker({
         format: 'yyyy-mm-dd'
 });
@@ -415,7 +345,10 @@ $('#balanceDate').datepicker({
             $.notify("Please enter balance Date", "warn");
             return false;
         }
-        $.ajax({
+         var formData = $(this).serializeArray(); 
+        
+
+         $.ajax({
             url: "<?php echo base_url('admin/customer/editsavecustomer/') ?>",
             type: "POST",
             data: $(this).serializeArray(),
@@ -567,4 +500,5 @@ function setDisplayType(){
     $("#displayType").append("<option value='4'>Ms. "+companyName+"</option>");
     $("#displayName").val(respectSign+". "+cusName);
 }
+});
 </script>

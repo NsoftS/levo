@@ -1,0 +1,8 @@
+Company,ProductCode,ProductName,Price
+
+Lahiru Mobile and Communication,100496,SAMPLE 3,100
+Lahiru Mobile and Communication,100496,SAMPLE 3,100
+Lahiru Mobile and Communication,100496,SAMPLE 3,100
+Lahiru Mobile and Communication,100496,SAMPLE 3,100
+Lahiru Mobile and Communication,100496,SAMPLE 3,100
+Lahiru Mobile and Communication,100496,SAMPLE 3,100

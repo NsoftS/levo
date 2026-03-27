@@ -18,7 +18,19 @@ class Customer extends Admin_Controller {
     public function index() {
         
     }
+public function getProjects() {
+    // Disable CI output compression for this request
+    if (ob_get_level()) ob_end_clean();
+    
+    $cusCode = $this->input->post('cusCode');
+    $projects = $this->Customer_model->getCustomerProjects($cusCode);
 
+    header('Content-Type: application/json'); // explicitly set header
+    echo json_encode([
+        'projects' => $projects,
+    ]);
+    exit; // stop further output
+}
     public function addcustomer() {
         $this->breadcrumbs->unshift(1, lang('menu_addcustomer'), 'admin/customer');
         $this->page_title->push(lang('menu_addcustomer'));
@@ -26,6 +38,8 @@ class Customer extends Admin_Controller {
         $this->data['breadcrumb'] = $this->breadcrumbs->show();
         $this->template->admin_render('customer/view_addcustomer', $this->data);
     }
+
+
     public function outstandingcustomer() {
         $this->breadcrumbs->unshift(1, lang('menu_addcustomer'), 'admin/customer');
         $this->page_title->push("All Outstanding Customers");
@@ -87,6 +101,7 @@ class Customer extends Admin_Controller {
         $this->load->view('customer/view_customer', $this->data);
     }
 
+
     public function view_vehicles() {
         $this->breadcrumbs->unshift(1, 'Customer', 'admin/customer/addcustomer');
         $this->breadcrumbs->unshift(1, 'View Vehicles', 'admin/view_vehicles');
@@ -139,6 +154,8 @@ class Customer extends Admin_Controller {
         $this->data['cusid'] = $id;
         $this->data['vdata'] = $this->Customer_model->selectVehicledata($id);
         $this->data['cusdata'] = $this->Customer_model->selectCustomerdata($id);
+        $this->data['cusprojects'] = $this->Customer_model->selectCustomerproject($id);
+        
         $this->data['paytype'] = $this->Customer_model->loadpaytype();
         $this->data['getCusTypes'] = $this->Customer_model->customerType();
         $this->data['custype'] = $this->db->select()->from('customer_type')->get()->result();
@@ -213,6 +230,13 @@ class Customer extends Admin_Controller {
         $data['BalanaceAmount'] = $_POST['balanaceAmount'];
         $data['CusType_easy'] = $_POST['cusType'];
         $data['Nic'] = $_POST['nic'];
+
+
+// Check if project data exists
+$projectNames = isset($_POST['projectName']) ? $_POST['projectName'] : [];
+$projectNumbers = isset($_POST['projectNumber']) ? $_POST['projectNumber'] : [];
+
+
         //shalika
         if ($_POST['balanceDate']!='') {
             $data['BalanceDate'] = $_POST['balanceDate'];
@@ -300,7 +324,25 @@ class Customer extends Admin_Controller {
         }
         
        
-        echo ($this->Customer_model->insert_data('customer', $data, $vdata,$cdata,$cInv,$Isvehicle));
+       $customerId = $this->Customer_model->insert_data('customer', $data, $vdata, $cdata, $cInv, $Isvehicle);
+
+$projects = [];
+for ($i = 0; $i < count($projectNames); $i++) {
+    $projects[] = [
+        'CusCode' => $customerId,         
+        'ProjectName' => $projectNames[$i],
+        'ProjectCode' => $projectNumbers[$i]
+    ];
+}
+
+if (!empty($projects)) {
+    $this->db->insert_batch('customerproject', $projects);
+}
+
+echo $customerId;
+
+
+
         die();
     }
 
@@ -442,6 +484,32 @@ class Customer extends Admin_Controller {
         }
 
         if ($this->Customer_model->update_data('customer', $data, $userid)) {
+            $projectNames = $this->input->post('projectName');
+$projectCodes = $this->input->post('projectNumber');
+
+if (!empty($projectNames)) {
+
+    // 🔥 delete old projects for this customer
+    $this->db->where('CusCode', $userid);
+    $this->db->delete('customerproject');
+
+    $insertData = [];
+
+    for ($i = 0; $i < count($projectNames); $i++) {
+
+        if (!empty($projectNames[$i])) {
+            $insertData[] = [
+                'CusCode'     => $userid,
+                'ProjectName' => $projectNames[$i],
+                'ProjectCode' => $projectCodes[$i]
+            ];
+        }
+    }
+
+    if (!empty($insertData)) {
+        $this->db->insert_batch('customerproject', $insertData);
+    }
+}
             echo 'success';
         }                     
         die();

@@ -19,7 +19,12 @@ class Customer_model extends CI_Model {
         $newcode = 'CUS' . str_pad($newnum, 4, '0', STR_PAD_LEFT);
         return $newcode;
     }
-
+ public function getCustomerProjects($cusCode) {
+        $this->db->where('cusCode', $cusCode);
+        $query = $this->db->get('customerproject
+'); // your projects table
+        return $query->result();
+    }
     public function get_max_code($form) {
         $query = $this->db->select('*')->where('FormName', $form)->get('codegenerate');
         foreach ($query->result_array() as $row) {
@@ -91,6 +96,15 @@ class Customer_model extends CI_Model {
     public function selectCustomerdata($id) {
         return $this->db->select('customer.*,customeroutstanding.OpenOustanding')->from('customer')->join('customeroutstanding','customeroutstanding.CusCode=customer.CusCode','left')->where('customer.CusCode', $id)->get()->row();
     }
+
+public function selectCustomerproject($cusCode) {
+    return $this->db->select('*')
+                    ->from('customerproject')
+                    ->where('CusCode', $cusCode)
+                    ->get()
+                    ->result();
+        }
+
     public function selectVehicledata($id) {
         return $this->db->select()->from('vehicledetail')->where('CusCode',$id)->get()->result();
     }

@@ -34,27 +34,100 @@ class Transer_model extends CI_Model {
         }
     }
     
-    public function loadproductSerial($product, $q, $location) {
-         $query2 = $this->db->select('productserialstock.SerialNo')->from('product')
-                ->where('product.ProductCode', $product)
-                ->where('productserialstock.Location', $location)
-                ->where('productserialstock.Quantity', 1)
-                 ->like("productserialstock.SerialNo", $q ,'left')
-                ->join('productserialstock', 'productserialstock.ProductCode = product.ProductCode')
-                ->get();
-    
-            if (($query2->num_rows()) > 0) {
-                foreach ($query2->result_array() as $row) {
-                    $new_row['label'] = htmlentities(stripslashes($row['SerialNo']));
-                $new_row['value'] = htmlentities(stripslashes($row['SerialNo']));
-                $row_set[] = $new_row;
-                }
-                return json_encode($row_set);
-            } else {
-                return NULL;
-            }
- 
+    public function loadproductSerial($product, $q, $location, $priceLevel)
+{
+    $row_set = [];
+
+    // Decide price column based on price level
+    if ((int)$priceLevel === 2) {
+        $priceColumn = 'goodsreceivenotedtl.WholesalesPrice AS price';
+    } else {
+        $priceColumn = 'goodsreceivenotedtl.GRN_Selling AS price';
     }
+
+    $query = $this->db
+        ->select("
+            productserialstock.SerialNo,
+            $priceColumn,
+            goodsreceivenotedtl.GRN_UnitCost AS unitcost
+        ", false)
+        ->from('product')
+        ->join(
+            'productserialstock',
+            'productserialstock.ProductCode = product.ProductCode'
+        )
+        ->join(
+            'goodsreceivenotedtl',
+            'goodsreceivenotedtl.GRN_No = productserialstock.GrnNo
+             AND goodsreceivenotedtl.GRN_Product = productserialstock.ProductCode
+             AND goodsreceivenotedtl.SerialNo = productserialstock.SerialNo',
+            'left'
+        )
+        ->where('product.ProductCode', $product)
+        ->where('productserialstock.Location', $location)
+        ->where('productserialstock.Quantity', 1)
+        ->like('productserialstock.SerialNo', $q, 'left')
+        ->get();
+
+    foreach ($query->result_array() as $row) {
+        $row_set[] = [
+            'label'     => htmlentities(stripslashes($row['SerialNo'])),
+            'value'     => htmlentities(stripslashes($row['SerialNo'])),
+            'price'     => (float) $row['price'],
+            'unitcost'  => (float) $row['unitcost'],
+        ];
+    }
+
+    return json_encode($row_set);
+}
+
+
+
+public function loadproductEmei($product, $q, $location, $priceLevel)
+{
+    // Decide price column based on price level
+    $priceColumn = ((int)$priceLevel === 2)
+        ? 'goodsreceivenotedtl.WholesalesPrice'
+        : 'goodsreceivenotedtl.GRN_Selling';
+
+    $query = $this->db
+        ->select("
+            productimeistock.EmiNo,
+            $priceColumn AS price,
+            goodsreceivenotedtl.GRN_UnitCost AS unitcost
+        ", false)
+        ->from('productimeistock')
+        ->join(
+            'goodsreceivenotedtl',
+            'goodsreceivenotedtl.GRN_No = productimeistock.GrnNo
+             AND goodsreceivenotedtl.GRN_Product = productimeistock.ProductCode
+             AND goodsreceivenotedtl.EmiNo = productimeistock.EmiNo',
+            'left'
+        )
+        ->where('productimeistock.ProductCode', $product)
+        ->where('productimeistock.Location', $location)
+        ->where('productimeistock.Quantity', 1)
+        ->like('productimeistock.EmiNo', $q, 'both')
+        ->get();
+
+    $row_set = [];
+
+    foreach ($query->result_array() as $row) {
+        $row_set[] = [
+            'label'    => $row['EmiNo'],
+            'value'    => $row['EmiNo'],
+            'emiNo'    => $row['EmiNo'],
+            'price'    => (float) $row['price'],
+            'unitcost' => (float) $row['unitcost']
+        ];
+    }
+
+    return json_encode($row_set);
+}
+
+
+
+
     
     public function loadpricelevel() {
         return $this->db->select()->from('pricelevel')->where('IsActive', 1)->get()->result();
@@ -63,66 +136,65 @@ class Transer_model extends CI_Model {
         return $this->db->select()->from('location')->get()->result();
     }
     
-    public function saveStockOut($grnHed,$post,$grnNo) {        
+    public function saveStockOut($grnHed,$post,$grnNo) { 
+      
         $product_codeArr = json_decode($post['product_code']);
         $unitArr = json_decode($post['unit_type']);
-//        $freeQtyArr = json_decode($post['freeQty']);
+
         $serial_noArr = json_decode($post['serial_no']);
         $qtyArr = json_decode($post['qty']);
         $sell_priceArr = json_decode($post['unit_price']);
         $cost_priceArr = json_decode($post['cost_price']);
-//        $pro_discountArr = json_decode($post['pro_discount']);
-//        $pro_discount_precentArr = json_decode($post['discount_precent']);
-//        $caseCostArr = json_decode($post['case_cost']);
         $upcArr = json_decode($post['upc']);
-//        $total_netArr = json_decode($post['total_net']);
-        $price_levelArr = json_decode($post['price_level']);
-        $totalAmountArr = json_decode($post['pro_total']);
+        //$price_levelArr = json_decode($post['price_level']);
+        $price_levelArr = 1;
+        $totalAmountArr = json_decode($post['total_net']);
         $isSerialArr = json_decode($post['isSerial']);
-        $location = $post['location'];
-        $location_to = $post['location_to'];
-        $location_from = $post['location_from'];
+        $location_to = $post['toloc'];
+        $location_from = $post['fromloc'];
         $grnDattime = date("Y-m-d H:i:s");
         
+        // echo var_dump($totalAmountArr);die;       
         $this->db->trans_start();
-        for ($i = 0; $i < count($product_codeArr); $i++) {
-//            $totalGrnQty = ($qtyArr[$i]+$freeQtyArr[$i]);
-//            $qtyPrice = $total_netArr[$i]/$qtyArr[$i];
-            $grnDtl = array(
-                'TrnsNo' => $grnNo,
-                'Location' => $location,
-                'TrnsDate' => $grnDattime,
-                'FromLocation' => $location_from,
-                'ToLocation' => $location_to,
-                'ProductCode' => $product_codeArr[$i],
-                'UnitPerCase' => $upcArr[$i],
-                'CaseOrUnit' => $unitArr[$i],
-                'TransQty' => $qtyArr[$i],
-                'DismissQty' => 0,
-                'CostPrice' => $cost_priceArr[$i],
-                'PriceLevel' => $price_levelArr[$i],
-                'SellingPrice' => $sell_priceArr[$i],
-                'TransAmount' => $totalAmountArr[$i],
-                'IsSerial' => $isSerialArr[$i],
-                'Serial' => $serial_noArr[$i]);
-            $this->db->insert('stocktransferdtl', $grnDtl);
+        // for ($i = 0; $i < count($product_codeArr); $i++) {
+
+        //     $grnDtl = array(
+        //         'TrnsNo' => $grnNo,
+        //         'Location' => $location,
+        //         'TrnsDate' => $grnDattime,
+        //         'FromLocation' => $location_from,
+        //         'ToLocation' => $location_to,
+        //         'ProductCode' => $product_codeArr[$i],
+        //         'UnitPerCase' => $upcArr[$i],
+        //         'CaseOrUnit' => $unitArr[$i],
+        //         'TransQty' => $qtyArr[$i],
+        //         'DismissQty' => 0,
+        //         'CostPrice' => $cost_priceArr[$i],
+        //         // 'PriceLevel' => $price_levelArr[$i],
+        //         'PriceLevel' =>1,
+        //         'SellingPrice' => $sell_priceArr[$i],
+        //         'TransAmount' => $totalAmountArr[$i],
+        //         'IsSerial' => $isSerialArr[$i],
+        //         'Serial' => $serial_noArr[$i]);
+        //     $this->db->insert('stocktransferdtl', $grnDtl);
         
-            //update price and product stock
-            $this->db->query("CALL SPP_UPDATE_PRICE_STOCK('$product_codeArr[$i]','$qtyArr[$i]','$price_levelArr[$i]','$cost_priceArr[$i]','$sell_priceArr[$i]','$location_from','$serial_noArr[$i]',0,0,0)");
-             //update serial stock
-             $this->db->query("UPDATE productserialstock AS S
-                                INNER JOIN  stocktransferdtl AS D ON S.ProductCode=D.ProductCode
-                                SET S.Quantity=0
-                                WHERE S.SerialNo = D.Serial AND D.IsSerial = 1 AND D.TrnsNo = '$grnNo' AND D.Location = '$location_from'");
+        //     //update price and product stock
+        //     //$this->db->query("CALL SPP_UPDATE_PRICE_STOCK('$product_codeArr[$i]','$qtyArr[$i]','$price_levelArr[$i]','$cost_priceArr[$i]','$sell_priceArr[$i]','$location_from','$serial_noArr[$i]',0,0,0)");
+        //      //update serial stock
+        //     //  $this->db->query("UPDATE productserialstock AS S
+        //     //                     INNER JOIN  stocktransferdtl AS D ON S.ProductCode=D.ProductCode
+        //     //                     SET S.Quantity=0
+        //     //                     WHERE S.SerialNo = D.Serial AND D.IsSerial = 1 AND D.TrnsNo = '$grnNo' AND D.Location = '$location_from'");
             
             
             
             
-        }
+        // }
         
         
         
         $this->db->insert('stocktransferhed', $grnHed);
+        $error = $this->db->error();
         $this->update_max_code('Transfer Out');
 
         $this->db->trans_complete();

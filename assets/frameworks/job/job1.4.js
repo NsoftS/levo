@@ -493,6 +493,7 @@ $('#vehicleNo').on('select2:select', function (e) {
     var jobcat =0;
     // ADD job descriptions
     $("#btnAdd").click(function() {
+      
       var jobdesc = $("#jobdesc").val();
       jobcat = $("#jobcategory option:selected").val();
       var jobcategory = $("#jobcategory option:selected").html();
@@ -568,7 +569,8 @@ $('#vehicleNo').on('select2:select', function (e) {
 
     //save job card
     $('#saveJobform').submit(function(e) {
-        
+     
+
         var odo = $("#odoIn").val();
         var jobtype = $("#jobtype option:selected").val();
         var jobSection = $("#jobSection option:selected").val();

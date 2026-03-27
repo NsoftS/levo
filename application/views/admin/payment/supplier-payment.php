@@ -32,6 +32,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                                     <div class="col-sm-6">
                                         <input type="text" class="form-control" autofocus required="required"  name="customer" id="customer" placeholder="Enter Supplier">
                                     </div>
+                                  
                                 </div>
                                 <div class="form-group">
                                     <label for="invDate" class="col-sm-5 control-label">Payment Date <span class="required">*</span></label>
@@ -53,11 +54,14 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                                         <select class="form-control" id="payType">
                                             <!--<option value="0">-Select-</option>-->
                                             <option value="1">Cash</option>
+                                            <option value="2">Bank</option>
                                             <option value="3">Cheque</option>
-                                            <!--<option value="4">Return</option>-->
+                                            <option value="4">Return</option>
                                         </select>
                                     </div>
                                 </div>
+                                
+                            
                                 <div class="form-group" id="load_return">
                                     <label for="returnInvoice" class="col-sm-5 control-label">Return Invoices<span class="required">*</span></label>
                                     <div class="col-sm-6">
@@ -68,6 +72,22 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                                     <label for="payAmount" class="col-sm-5 control-label">Payment Amount<span class="required">*</span></label>
                                     <div class="col-sm-6">
                                         <input type="text" class="form-control" required="required"  name="payAmount" id="payAmount" value="0">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="selectedAmount" class="col-sm-5 control-label">Selected Amount<span class="required">*</span></label>
+                                    <div class="col-sm-6">
+                                        <input type="text" readonly="readonly" class="form-control" required="required"  name="selectedAmount" id="selectedAmount" value="0">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="selectedAmount" class="col-sm-5 control-label">Cash Flot Type<span class="required">*</span></label>
+                                    <div class="col-sm-6">
+                                    <select class="form-control" id="cashType">
+                                            <option value="2">Main Cash</option>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
@@ -104,6 +124,11 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                                         <td class="text-right"><span id="availableCreditLimit"></span> </td>
                                     </tr>
                                     <tr>
+                                        <td>Available Return Limit</td>
+                                        <td> : </td>
+                                        <td class="text-right"><span id="availableReturnLimit"></span> </td>
+                                    </tr>
+                                    <tr>
                                         <td></td>
                                         <td></td>
                                         <td> </td>
@@ -115,44 +140,54 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 <!--                                             <b> Cash Payment : <span id="cashPayment"></span> </b><br>
                                   <b> Cheque Payment : <span id="chequePayment"></span> </b>-->
 
-                                <span class="thumbnail"> &nbsp; &nbsp; Automatically &nbsp;<input type="radio"  class="prd_icheck" checked="checked" name="payAuto" id="payAuto" value="1">  &nbsp; &nbsp; Manual &nbsp; <input type="radio" class="prd_icheck" name="payAuto" id="payAuto2" value="2"> </span>
+                                <span class="thumbnail"> 
+                                    <!-- &nbsp; &nbsp; Automatically &nbsp;<input type="radio"  class="prd_icheck" checked="checked" name="payAuto" id="payAuto" value="1">   -->
+                                &nbsp; &nbsp; Manual &nbsp; <input type="radio" class="prd_icheck" checked="checked" name="payAuto" id="payAuto2" value="2"> </span>
                             </div>
                             
                         </div>
-                        <div class="row" id='chequeData'>
+                        <div class="row" id='bankSec'>
                             <div class="col-md-2">
                                 <div class="form-group">
                                     <label for="bank" class="control-label">Bank <span class="required">*</span></label>
-                                    <select class="form-control" required="required"  name="bank" id="bank"></select>
-                                </div>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="form-group">
-                                    <label for="chequeNo" class="control-label">Cheque No <span class="required">*</span></label>
-                                    <input type="text" class="form-control" required="required"  name="chequeNo" id="chequeNo">
-                                </div>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="form-group">
-                                    <label for="chequeReciveDate" class="control-label">Cheque Received date <span class="required">*</span></label>
-                                    <input type="text" class="form-control" required="required"  name="chequeReciveDate" id="chequeReciveDate">
-                                </div>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="form-group">
-                                    <label for="chequeDate" class="control-label">Date of Cheque<span class="required">*</span></label>
-                                    <input type="text" class="form-control" required="required"  name="chequeDate" id="chequeDate">
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="form-group">
-                                    <label for="chequeReference" class="control-label">Cheque Reference<span class="required"></span></label>
-                                    <textarea  class="form-control" name="chequeReference" id="chequeReference">
-
-                                    </textarea>
+                                     <select class="col-sm-5 form-control"   name="bank" id="bank">
+                                        <option value="">Select a Bank</option>
+                                        <?php foreach($bank as $banks){?>
+                                            <option value="<?php echo $banks->BankCode; ?>"><?php echo $banks->BankName; ?></option>
+                                            <?php } ?>
+                                        </select>
                                 </div>
                             </div>
                         </div>
+                        <div class="row" id='chequeData'>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label for="chequeNo" class="control-label">Cheque No <span class="required">*</span></label>
+                                        <input type="text" class="form-control" required="required"  name="chequeNo" id="chequeNo">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label for="chequeReciveDate" class="control-label">Cheque Received date <span class="required">*</span></label>
+                                        <input type="text" class="form-control" required="required"  name="chequeReciveDate" id="chequeReciveDate">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label for="chequeDate" class="control-label">Date of Cheque<span class="required">*</span></label>
+                                        <input type="text" class="form-control" required="required"  name="chequeDate" id="chequeDate">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="chequeReference" class="control-label">Cheque Reference<span class="required"></span></label>
+                                        <textarea  class="form-control" name="chequeReference" id="chequeReference">
+
+                                        </textarea>
+                                    </div>
+                                </div>
+                        </div>
+                        
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -166,7 +201,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                                     <div class="input-group">
                                         <label for="ismultiprice" class="control-label">
                                             <input  class="prd_icheck"  type="checkbox" checked name="disablePrint" id="disablePrint" value="1">
-                                            Disable Print
+                                            Print
                                         </label>
                                     </div>
                                 <!--</div>-->
@@ -183,12 +218,13 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                                     <tr>
                                         <th>#</th>
                                         <th>GRN No</th>
+                                        <th>Inv No</th>
                                         <th>Date</th>
                                         <th class="text-right">GRN Amount</th>
+                                        <th class="text-right">Return Amount</th>
                                         <th class="text-right">Credit Amount</th>
                                         <th class="text-right">Settle Amount</th>
                                         <th class="text-right">Due Amount</th>
-                                        <th></th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>

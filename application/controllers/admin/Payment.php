@@ -87,9 +87,13 @@ class Payment extends Admin_Controller {
         $this->data['salePerson'] = $this->Payment_model->get_data_by_where('salespersons', $id2);
         $this->load->model('admin/Pos_model');
         $id3 = array('CompanyID' => $location);
+        $this->data['bank']=$this->db->select('bank_account.*,bank.BankName,bank.BankCode')->from('bank_account')->join('bank','BankCode=acc_bank')->get()->result();
         $this->data['company'] = $this->Pos_model->get_data_by_where('company', $id3);
         $this->template->admin_render('admin/payment/supplier-payment', $this->data);
     }
+    
+
+    
 
     public function job_payment($invno=null) {
         $this->page_title->push(('Job Payment'));
@@ -1037,16 +1041,27 @@ class Payment extends Admin_Controller {
 
     public function getSuppliersDataById() {
         $supCode = $_POST['supCode'];
+     
         $arr['sup_data'] = $this->db->select('supplier.*,supplieroustanding.*')->from('supplier')
                         ->where('supplier.SupCode', $supCode)
                         ->join('supplieroustanding', 'supplier.SupCode = supplieroustanding.SupCode')
                         ->get()->row();
-        $arr['credit_data'] =$this->db->select('*')->from('creditgrndetails')
+        $arr['credit_data'] =$this->db->select('*,goodsreceivenotehed.GRN_InvoiceNo AS invNo,return_grn_details.ReturnAmount')
+                        ->from('creditgrndetails')
+                        ->join('goodsreceivenotehed','goodsreceivenotehed.GRN_No =creditgrndetails.GRNNo')
+                        ->join('return_grn_details', 'return_grn_details.GrnNo = creditgrndetails.GRNNo', 'left')
                         ->where('creditgrndetails.SupCode', $supCode)
-                        ->where('creditgrndetails.IsCloseGRN', 0)->get()->result();
+                        ->where('creditgrndetails.IsCloseGRN', 0)
+                        ->where('creditgrndetails.IsCancel', 0)
+                        ->get()->result();
+        $arr['return_data'] = $this->db->select('SUM(PRN_Cost_Amount) AS Total')->from('purchasereturnnotehed')
+                            ->where('purchasereturnnotehed.PRN_SupCode', $supCode)
+                            ->where('purchasereturnnotehed.IsReturn',0)
+                            ->get()->row();
         echo json_encode($arr);
         die;
     }
+    
 
     public function getActiveSupPayment() {
 

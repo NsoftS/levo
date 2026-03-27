@@ -102,7 +102,7 @@ class Payment_model extends CI_Model {
     }
     
    
-    public function loadlocations(){
+   public function loadlocations(){
         return $this->db->select()->from('location')->get()->result();
     }
     
@@ -213,7 +213,6 @@ class Payment_model extends CI_Model {
         $query = $this->db->get_where($table, $data)->row_array();
         return $query;
     }
-    
    public function getActiveCusPayment($table, $q,$location,$cusCode) {
         $this->db->select('CusPayNo');
         $this->db->like('CusPayNo', $q)->where('IsCancel', 0)->where('CusCode', $cusCode)->where('Location', $location)->order_by('CusPayNo', 'DESC');
@@ -252,9 +251,10 @@ class Payment_model extends CI_Model {
                         ->get()->result();
     }
 
-    public function loadsuppliersjson($query) {
+   public function loadsuppliersjson($query) {
      
-        $query1 =$this->db->select('SupCode,SupName')->like("CONCAT(' ',supplier.SupCode,supplier.SupName,supplier.MobileNo)", $query ,'left')->limit(50)->get('supplier');
+        $query1 =$this->db->select('SupCode,SupName')->like("CONCAT(' ',supplier.SupCode,supplier.SupName,supplier.MobileNo)", $query ,'left')
+        ->where('IsActive',1)->limit(50)->get('supplier');
        
         if ($query1->num_rows() > 0) {
             foreach ($query1->result_array() as $row) {
@@ -265,6 +265,7 @@ class Payment_model extends CI_Model {
             echo json_encode($row_set); //format the array into json data
         }
     }
+    
 
     public function loadSupPaymentById($inv) {
         return $this->db->select('supplierpaymentdtl.*,bank.BankName,supplierpaymenthed.AvailableOustanding,supplierpaymenthed.TotalPayment AS totalAmount')->from('supplierpaymentdtl')

@@ -66,6 +66,21 @@ class Users extends Admin_Controller {
 		$this->form_validation->set_rules('company', 'lang:users_company', 'required');
 		$this->form_validation->set_rules('location', 'lang:users_location', 'required');
 		$this->form_validation->set_rules('role', 'lang:users_role', 'required');
+	
+	$selected_com = $this->input->post('com'); // get posted value
+
+if($selected_com == "0"){
+    // First option selected — stop processing
+    $this->session->set_flashdata('message', 'Company selection Failed...');
+    redirect(current_url()); // reload the same form
+    return; // stop further execution
+}
+
+// If we reach here, a valid company is selected
+// Continue with creating the user
+
+
+
 		$this->form_validation->set_rules('password', 'lang:users_password', 'required|min_length[' . $this->config->item('min_password_length', 'ion_auth') . ']|max_length[' . $this->config->item('max_password_length', 'ion_auth') . ']|matches[password_confirm]');
 		$this->form_validation->set_rules('password_confirm', 'lang:users_password_confirm', 'required');
 

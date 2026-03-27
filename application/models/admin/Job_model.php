@@ -140,6 +140,14 @@ class Job_model extends CI_Model {
                         return $data;
     }
 
+    public function getCustomersProject($cuscode){
+ $this->db->where('CusCode', $cuscode);
+    $query = $this->db->get('customerproject');
+    return $query->result();
+    }
+
+
+
     public function getVehicleDataById($id) {
        $data= $this->db->select('*,vehicledetail.Color AS body_color')->from('vehicledetail')->where('vehicledetail.RegNo', $id)
        ->join('make', 'make.make_id = vehicledetail.Make','left')

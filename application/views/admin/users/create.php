@@ -112,6 +112,12 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                 </section>
                 <script type="text/javascript">
                     $(document).ready(function(){
+                        
+                              
+                        
+                        
+                        
+                        
                         $("#com").change(function(){
                             var com = $("#com option:selected").html();
                             $("#company").val(com);

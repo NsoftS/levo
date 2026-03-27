@@ -186,8 +186,11 @@ class Salesinvoice_model extends CI_Model {
             }else{
                 $sellPrice=$sell_priceArr[$i];
             }
-            //update stock
-             $this->db->query("CALL SPP_UPDATE_PRICE_STOCK('$product_codeArr[$i]','$qtyArr[$i]','$price_levelArr[$i]','$cost_priceArr[$i]','$sellPrice','$location','$serial_noArr[$i]','$freeQtyArr[$i]','0','0')");
+          
+            echo json_encode('yes here');
+
+             $this->db->query("CALL SPP_UPDATE_PRICE_STOCK('$product_codeArr[$i]',$qtyArr[$i],$price_levelArr[$i],$cost_priceArr[$i],$sellPrice,$location,'$serial_noArr[$i]',$freeQtyArr[$i],0,0,0)");
+
 
             //update serial stock
             if($serial_noArr[$i]!=''){
@@ -455,7 +458,7 @@ class Salesinvoice_model extends CI_Model {
                                 $selp = $row['SalesUnitPrice'];
 
                             //update price stock
-                           $this->db->query("CALL SPT_UPDATE_PRICE_STOCK('$proCode','$totalGrnQty','$pl','$costp','$selp','$loc')");
+                           $this->db->query("CALL SPT_UPDATE_PRICE_STOCK('$proCode','$totalGrnQty','1','$costp','$selp','$loc')");
 
                             //update product stock
                            $this->db->query("CALL SPT_UPDATE_PRO_STOCK('$proCode','$totalGrnQty',0,'$loc')"); 
@@ -540,7 +543,7 @@ class Salesinvoice_model extends CI_Model {
                 $sellPrice=$sell_priceArr[$i];
             }
             //update stock
-             $this->db->query("CALL SPP_UPDATE_PRICE_STOCK('$product_codeArr[$i]','$qtyArr[$i]','$price_levelArr[$i]','$cost_priceArr[$i]','$sellPrice','$location','$serial_noArr[$i]','$freeQtyArr[$i]','0','0')");
+             $this->db->query("CALL SPP_UPDATE_PRICE_STOCK('$product_codeArr[$i]','$qtyArr[$i]','$price_levelArr[$i]','$cost_priceArr[$i]','$sellPrice','$location','$serial_noArr[$i]','$freeQtyArr[$i]','0','0','0.00')");
 
             //update serial stock
             if($serial_noArr[$i]!=''){
@@ -855,7 +858,7 @@ class Salesinvoice_model extends CI_Model {
                 $isRawMat = $this->db->select('isRawMaterial')->from('productcondition')->where(array('ProductCode'=> $product_codeArr))->get()->row()->isRawMaterial;
 
                 if($isRawMat==1){
-                    $this->db->query("CALL SPP_UPDATE_PRICE_STOCK('$product_codeArr','$qtyArr','$price_levelArr','$cost_priceArr','$sell_priceArr','$location','$serial_noArr','$freeQtyArr','0','0')");
+                    $this->db->query("CALL SPP_UPDATE_PRICE_STOCK('$product_codeArr','$qtyArr','$price_levelArr','$cost_priceArr','$sell_priceArr','$location','$serial_noArr','$freeQtyArr','0','0','0.00')");
                 }
                $this->bincard($grnNo,7,'Cancelled');//update bincard
             //update product previous cost

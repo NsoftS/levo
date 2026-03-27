@@ -392,6 +392,8 @@ $(document).ready(function() {
     var jobcat =0;
     // ADD job descriptions
     $("#btnAdd").click(function() {
+
+     
       var jobdesc = $("#jobdesc").val();
       jobcat = $("#jobcategory option:selected").val();
       var jobcategory = $("#jobcategory option:selected").html();
